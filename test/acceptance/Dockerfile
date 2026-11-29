@@ -1,4 +1,4 @@
-FROM golang:1.27.3-alpine AS source
+FROM golang:1.27.4-alpine AS source
 
 WORKDIR /src
 
