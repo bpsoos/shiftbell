@@ -12,6 +12,7 @@ FROM source AS application
 RUN go tool templ generate && go build -o /usr/local/bin/shiftbell ./cmd/serve
 
 ENTRYPOINT ["/usr/local/bin/shiftbell"]
+CMD ["serve"]
 
 FROM source AS test-runner
 

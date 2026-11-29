@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"os"
+	"slices"
 
 	"github.com/bpsoos/shiftbell/internal/app"
 	"github.com/bpsoos/shiftbell/internal/appcfg"
@@ -9,10 +11,21 @@ import (
 )
 
 func main() {
-	os.Exit(execute())
+	os.Exit(runCommand(os.Args[1:]))
 }
 
-func execute() int {
+func runCommand(args []string) int {
+	serveCommandArgs := []string{"serve"}
+	if len(args) == 0 || slices.Equal(args, serveCommandArgs) {
+		return serve()
+	}
+
+	const exitUsageError = 2
+	fmt.Fprintln(os.Stderr, "Usage: shiftbell [serve]")
+	return exitUsageError
+}
+
+func serve() int {
 	cfg, err := appcfg.Load()
 	if err != nil {
 		logging.Default().Error("loading app config", "err", err)
