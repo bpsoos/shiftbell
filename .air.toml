@@ -7,10 +7,10 @@ tmp_dir = "tmp"
 
 [build]
   args_bin = ["serve"]
-  bin = "./tmp/serve"
-  cmd = "go tool templ generate && go build -o ./tmp/serve ./cmd/serve"
+  bin = "./tmp/shiftbell"
+  cmd = "go tool templ generate && go build -o ./tmp/shiftbell ./cmd/root"
   delay = 1000
-  entrypoint = ["./tmp/serve"]
+  entrypoint = ["./tmp/shiftbell"]
   exclude_dir = ["assets", "tmp", "vendor", "testdata"]
   exclude_file = []
   exclude_regex = ["_test.go", "_templ.go"]

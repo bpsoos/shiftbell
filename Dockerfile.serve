@@ -7,7 +7,7 @@ COPY cmd cmd
 COPY internal internal
 
 RUN go tool templ generate
-RUN CGO_ENABLED=0 go build -o /app ./cmd/serve
+RUN CGO_ENABLED=0 go build -o /app ./cmd/root
 
 FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /app /app

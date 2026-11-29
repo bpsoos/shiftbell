@@ -79,7 +79,7 @@ Clone the repository and build:
 git clone https://github.com/bpsoos/shiftbell.git
 cd shiftbell
 go tool templ generate
-CGO_ENABLED=0 go build -o shiftbell ./cmd/serve
+CGO_ENABLED=0 go build -o shiftbell ./cmd/root
 ```
 
 Start the binary with `APP_PORT=8080` (the default is 80):

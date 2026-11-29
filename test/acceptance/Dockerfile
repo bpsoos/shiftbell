@@ -9,7 +9,7 @@ COPY . .
 
 FROM source AS application
 
-RUN go tool templ generate && go build -o /usr/local/bin/shiftbell ./cmd/serve
+RUN go tool templ generate && go build -o /usr/local/bin/shiftbell ./cmd/root
 
 ENTRYPOINT ["/usr/local/bin/shiftbell"]
 CMD ["serve"]

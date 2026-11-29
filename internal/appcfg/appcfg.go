@@ -21,7 +21,7 @@ type AppCfg struct {
 }
 
 func Load() (*AppCfg, error) {
-	dbFilepath, err := loadDatabaseFilepath()
+	dbFilepath, err := LoadDatabaseFilepath()
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func loadAppPort() (int, error) {
 	return port, nil
 }
 
-func loadDatabaseFilepath() (string, error) {
+func LoadDatabaseFilepath() (string, error) {
 	databaseFilepath := os.Getenv("DATABASE_FILEPATH")
 	if databaseFilepath == "" {
 		return "", errors.New("DATABASE_FILEPATH is required")
