@@ -1,0 +1,32 @@
+package accounts
+
+type Templater struct{}
+
+templ (Templater) LoginForm(username, message string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>Sign in · ShiftBell</title>
+			<link href="/assets/bootstrap.min.css" rel="stylesheet"/>
+			<link href="/assets/shiftbell.css" rel="stylesheet"/>
+		</head>
+		<body>
+			<main class="container py-5">
+				<div class="col-md-6 col-lg-4 mx-auto">
+					if message != "" {
+						<p class="alert alert-danger" role="alert">{ message }</p>
+					}
+					<form method="post" action="/login">
+						<label for="username" class="form-label">Username</label>
+						<input class="form-control mb-3" id="username" name="username" autocomplete="username" value={ username } required/>
+						<label for="password" class="form-label">Password</label>
+						<input class="form-control mb-3" type="password" id="password" name="password" autocomplete="current-password" required/>
+						<button class="btn btn-primary d-block mx-auto" type="submit">Sign in</button>
+					</form>
+				</div>
+			</main>
+		</body>
+	</html>
+}

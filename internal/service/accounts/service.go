@@ -15,7 +15,10 @@ type Persister interface {
 		digest []byte,
 		lifetimeSeconds int64,
 	) error
-	LookupAccountBySessionDigest(ctx context.Context, digest []byte) (*models.Account, error)
+	LookupAccountBySessionDigest(
+		ctx context.Context,
+		digest []byte,
+	) (*models.Account, error)
 	RevokeSession(ctx context.Context, digest []byte) error
 	LookupCredential(ctx context.Context, username string) (*models.Credential, error)
 	Create(context.Context, *models.CreateValues) (*models.Account, error)
