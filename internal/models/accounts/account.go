@@ -2,7 +2,10 @@ package accounts
 
 import "errors"
 
-var ErrAlreadyExists = errors.New("an account already exists")
+var (
+	ErrAlreadyExists = errors.New("an account already exists")
+	ErrNotFound      = errors.New("account not found")
+)
 
 type Account struct {
 	Id       int    `db:"id"`

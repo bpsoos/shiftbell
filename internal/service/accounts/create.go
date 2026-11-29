@@ -19,16 +19,13 @@ func (s *Service) Create(
 			validation.ErrRequired,
 		)
 	}
-	username, err := s.usernameValidator.Validate(params.Username)
+	username, err := s.validateUsername(params.Username)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", validation.ErrInvalidUsername, err)
+		return nil, err
 	}
-	if err := s.passwordValidator.Validate(params.Password); err != nil {
-		return nil, fmt.Errorf("%w: %w", validation.ErrInvalidPassword, err)
-	}
-	passwordHash, err := s.passwordHasher.Hash(params.Password)
+	passwordHash, err := s.hashNewPassword(params.Password)
 	if err != nil {
-		return nil, fmt.Errorf("hash account password: %w", err)
+		return nil, err
 	}
 	account, err := s.persister.Create(ctx, &models.CreateValues{
 		Username:     username,
