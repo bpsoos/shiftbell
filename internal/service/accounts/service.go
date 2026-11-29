@@ -10,6 +10,7 @@ import (
 
 type Persister interface {
 	Create(context.Context, *models.CreateValues) (*models.Account, error)
+	Delete(ctx context.Context, username string) error
 	UpdatePasswordHash(ctx context.Context, username, passwordHash string) error
 }
 
