@@ -2,8 +2,11 @@ package passwordhash
 
 import (
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/base64"
+	"errors"
 	"fmt"
+	"strings"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -28,7 +31,13 @@ func (*Hasher) Hash(password string) (string, error) {
 		return "", fmt.Errorf("generate password salt: %w", err)
 	}
 
-	key := argon2.IDKey(
+	key := deriveKey(password, salt)
+	return phcPrefix() + base64.RawStdEncoding.EncodeToString(salt) + "$" +
+		base64.RawStdEncoding.EncodeToString(key), nil
+}
+
+func deriveKey(password string, salt []byte) []byte {
+	return argon2.IDKey(
 		[]byte(password),
 		salt,
 		iterations,
@@ -36,18 +45,33 @@ func (*Hasher) Hash(password string) (string, error) {
 		parallelism,
 		keyLength,
 	)
-
-	return encodeArgon2idPHCString(salt, key), nil
 }
 
-func encodeArgon2idPHCString(salt, key []byte) string {
+func phcPrefix() string {
 	return fmt.Sprintf(
-		"$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
+		"$argon2id$v=%d$m=%d,t=%d,p=%d$",
 		argon2.Version,
 		memory,
 		iterations,
 		parallelism,
-		base64.RawStdEncoding.EncodeToString(salt),
-		base64.RawStdEncoding.EncodeToString(key),
 	)
+}
+
+func (*Hasher) Verify(password, encoded string) (bool, error) {
+	fields, supported := strings.CutPrefix(encoded, phcPrefix())
+	saltText, keyText, found := strings.Cut(fields, "$")
+	encoding := base64.RawStdEncoding.Strict()
+	if !supported || !found || len(saltText) != encoding.EncodedLen(saltLength) ||
+		len(keyText) != encoding.EncodedLen(keyLength) {
+		return false, errors.New("invalid account password hash format")
+	}
+	salt, err := encoding.DecodeString(saltText)
+	if err != nil || len(salt) != saltLength {
+		return false, errors.New("invalid account password salt")
+	}
+	key, err := encoding.DecodeString(keyText)
+	if err != nil || len(key) != keyLength {
+		return false, errors.New("invalid account password digest")
+	}
+	return subtle.ConstantTimeCompare(deriveKey(password, salt), key) == 1, nil
 }

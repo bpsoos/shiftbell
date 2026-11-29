@@ -9,6 +9,7 @@ import (
 )
 
 type Persister interface {
+	LookupCredential(ctx context.Context, username string) (*models.Credential, error)
 	Create(context.Context, *models.CreateValues) (*models.Account, error)
 	Delete(ctx context.Context, username string) error
 	UpdatePasswordHash(ctx context.Context, username, passwordHash string) error
@@ -19,6 +20,7 @@ type UsernameValidator interface {
 }
 
 type PasswordHasher interface {
+	Verify(password, encoded string) (bool, error)
 	Hash(string) (string, error)
 }
 

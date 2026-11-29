@@ -79,4 +79,26 @@ var _ = Describe("Hasher", func() {
 		Expect(firstParts[4]).NotTo(Equal(secondParts[4]))
 		Expect(firstParts[5]).NotTo(Equal(secondParts[5]))
 	})
+
+	It("verifies only the exact password bytes", func() {
+		encoded, err := hasher.Hash(" pa\u0301ssword ")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(hasher.Verify(" pa\u0301ssword ", encoded)).To(BeTrue())
+		Expect(hasher.Verify(" pássword ", encoded)).To(BeFalse())
+	})
+
+	It("reports unsupported parameters and corrupt stored fields as errors", func() {
+		encoded, err := hasher.Hash("password")
+		Expect(err).NotTo(HaveOccurred())
+		parts := strings.Split(encoded, "$")
+		for _, invalid := range []string{
+			"", encoded + "$", strings.Replace(encoded, "t=3", "t=0", 1),
+			strings.Replace(encoded, parts[4], strings.Repeat("!", len(parts[4])), 1),
+			strings.Replace(encoded, parts[5], strings.Repeat("!", len(parts[5])), 1),
+		} {
+			match, err := hasher.Verify("password", invalid)
+			Expect(match).To(BeFalse())
+			Expect(err).To(HaveOccurred())
+		}
+	})
 })
