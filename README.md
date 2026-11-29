@@ -92,7 +92,7 @@ DATABASE_FILEPATH=./data/app.db APP_TIMEZONE=Europe/Budapest APP_PORT=8080 ./shi
 ## security
 
 > [!IMPORTANT]
-> Shiftbell does not provide built-in authentication or TLS. It is intended for use on trusted local networks and should not be exposed directly to the public internet.
+> By default, Shiftbell does not require authentication. It does not provide built-in TLS. It is intended for use on trusted local networks and should not be exposed directly to the public internet.
 
 For remote access, use a reverse proxy with HTTPS and authentication, or a private VPN.
 
