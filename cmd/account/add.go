@@ -20,6 +20,9 @@ func add(
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Created account %q.\n", account.Username)
+	fmt.Printf(
+		"Created account %q. Restart the server to require sign-in.\n",
+		account.Username,
+	)
 	return nil
 }

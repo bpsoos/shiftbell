@@ -1,6 +1,7 @@
 package profiles
 
 import (
+	"github.com/bpsoos/shiftbell/internal/models/accounts"
 	"strconv"
 
 	viewmodels "github.com/bpsoos/shiftbell/internal/models/view/profiles"
@@ -111,6 +112,10 @@ templ selectedProfile(model viewmodels.Navigation) {
 						<small>Current</small>
 					}
 				</button>
+			}
+			if accounts.HasSession(ctx) {
+				<hr class="dropdown-divider"/>
+				<button type="submit" class="dropdown-item" formaction="/logout">Log out</button>
 			}
 		</form>
 	</div>

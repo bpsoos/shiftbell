@@ -58,6 +58,7 @@ type ChoreHandler interface {
 }
 
 type RouterDeps struct {
+	AccountHandler       AccountHandler
 	ProfileHandler       ProfileHandler
 	ScheduleHandler      ScheduleHandler
 	HomeHandler          HomeHandler
@@ -66,6 +67,7 @@ type RouterDeps struct {
 }
 
 type Router struct {
+	accountHandler       AccountHandler
 	profileHandler       ProfileHandler
 	scheduleHandler      ScheduleHandler
 	homeHandler          HomeHandler
@@ -75,10 +77,18 @@ type Router struct {
 
 func NewRouter(deps *RouterDeps) *Router {
 	return &Router{
+		accountHandler:       deps.AccountHandler,
 		profileHandler:       deps.ProfileHandler,
 		scheduleHandler:      deps.ScheduleHandler,
 		homeHandler:          deps.HomeHandler,
 		choreTemplateHandler: deps.ChoreTemplateHandler,
 		choreHandler:         deps.ChoreHandler,
 	}
+}
+
+type AccountHandler interface {
+	LoginForm(*echo.Context) error
+	Login(*echo.Context) error
+	Logout(*echo.Context) error
+	RequireSession(echo.HandlerFunc) echo.HandlerFunc
 }

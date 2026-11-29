@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/bpsoos/shiftbell/internal/appcfg"
+	accountsendpoint "github.com/bpsoos/shiftbell/internal/endpoint/accounts"
 	choresendpoint "github.com/bpsoos/shiftbell/internal/endpoint/chores"
 	choretemplatesendpoint "github.com/bpsoos/shiftbell/internal/endpoint/choretemplates"
 	"github.com/bpsoos/shiftbell/internal/endpoint/home"
@@ -23,6 +24,7 @@ import (
 	"github.com/bpsoos/shiftbell/internal/service/normalization"
 	profilesservice "github.com/bpsoos/shiftbell/internal/service/profiles"
 	schedulesservice "github.com/bpsoos/shiftbell/internal/service/schedules"
+	accountsview "github.com/bpsoos/shiftbell/internal/view/accounts"
 	choresview "github.com/bpsoos/shiftbell/internal/view/chores"
 	choretemplatesview "github.com/bpsoos/shiftbell/internal/view/choretemplates"
 	profilesview "github.com/bpsoos/shiftbell/internal/view/profiles"
@@ -33,6 +35,17 @@ import (
 )
 
 func Serve(appConfig *appcfg.AppCfg, db *sqlx.DB) error {
+	var hasAccount bool
+	if err := db.Get(&hasAccount, `SELECT EXISTS(SELECT 1 FROM accounts)`); err != nil {
+		return fmt.Errorf("check account presence: %w", err)
+	}
+	var accountHandler routing.AccountHandler
+	if hasAccount {
+		accountHandler = accountsendpoint.NewHandler(&accountsendpoint.HandlerDeps{
+			Service: NewAccountService(db),
+			View:    accountsview.Templater{},
+		})
+	}
 	choreTemplatePersister := choretemplatespersistence.NewChoreTemplatePersister(
 		&choretemplatespersistence.PersisterDeps{
 			Db: db,
@@ -103,6 +116,7 @@ func Serve(appConfig *appcfg.AppCfg, db *sqlx.DB) error {
 	})
 
 	router := routing.NewRouter(&routing.RouterDeps{
+		AccountHandler: accountHandler,
 		ProfileHandler: profilesendpoint.NewHandler(
 			&profilesendpoint.HandlerDeps{
 				Service: profileService,

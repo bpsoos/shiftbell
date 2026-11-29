@@ -14,12 +14,18 @@ func (r *Router) Setup(app *echo.Echo) error {
 	}
 	app.StaticFS("/assets", assetsFS)
 
-	app.GET("/setup", r.profileHandler.SetupStatus)
-	app.POST("/setup", r.profileHandler.Setup)
-	app.GET("/profiles/selection/status", r.profileHandler.SelectionStatus)
-	app.GET("/profiles/selection", r.profileHandler.Selection)
-	app.POST("/profiles/selection", r.profileHandler.Select)
 	pages := app.Group("")
+	if r.accountHandler != nil {
+		app.GET("/login", r.accountHandler.LoginForm)
+		app.POST("/login", r.accountHandler.Login)
+		pages.Use(r.accountHandler.RequireSession)
+		pages.POST("/logout", r.accountHandler.Logout)
+	}
+	pages.GET("/setup", r.profileHandler.SetupStatus)
+	pages.POST("/setup", r.profileHandler.Setup)
+	pages.GET("/profiles/selection/status", r.profileHandler.SelectionStatus)
+	pages.GET("/profiles/selection", r.profileHandler.Selection)
+	pages.POST("/profiles/selection", r.profileHandler.Select)
 	pages.GET("/", r.homeHandler.Get)
 	pages.GET("/profiles", r.profileHandler.List)
 	pages.POST("/profiles", r.profileHandler.Create)

@@ -8,6 +8,7 @@ import (
 	"github.com/bpsoos/shiftbell/internal/endpoint/hypermedia"
 	"github.com/bpsoos/shiftbell/internal/endpoint/profileselection"
 	"github.com/bpsoos/shiftbell/internal/logging"
+	"github.com/bpsoos/shiftbell/internal/models/accounts"
 	viewmodels "github.com/bpsoos/shiftbell/internal/models/view/profiles"
 	"github.com/labstack/echo/v5"
 )
@@ -29,6 +30,15 @@ func (h *Handler) SelectionStatus(ctx *echo.Context) error {
 		return hypermedia.HTMLRedirect(ctx, http.StatusSeeOther, "/setup")
 	}
 	if len(profiles) == 1 {
+		if accounts.HasSession(ctx.Request().Context()) {
+			return hypermedia.HTML(
+				ctx,
+				http.StatusOK,
+				h.view.SelectedProfile(viewmodels.Navigation{
+					Profile: profiles[0], Profiles: profiles,
+				}),
+			)
+		}
 		return hypermedia.HTML(ctx, http.StatusOK, templ.NopComponent)
 	}
 	selected := profileselection.SelectedId(ctx.Request())

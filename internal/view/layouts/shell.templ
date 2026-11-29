@@ -1,5 +1,7 @@
 package layouts
 
+import "github.com/bpsoos/shiftbell/internal/models/accounts"
+
 templ Frame(active string, fullPage bool, timezone string, profilesUIEnabled bool, content templ.Component) {
 	if fullPage {
 		@page(active, timezone, profilesUIEnabled, content)
@@ -18,7 +20,11 @@ templ page(active string, timezone string, profilesUIEnabled bool, content templ
 			<title>ShiftBell</title>
 			@dependencies()
 		</head>
-		<body>
+		<body
+			if accounts.HasSession(ctx) {
+				hx-history="false"
+			}
+		>
 			<style>
 				me {
 					display: flex;

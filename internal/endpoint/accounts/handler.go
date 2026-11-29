@@ -6,12 +6,14 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/bpsoos/shiftbell/internal/endpoint/hypermedia"
+	models "github.com/bpsoos/shiftbell/internal/models/accounts"
 	"github.com/labstack/echo/v5"
 )
 
 const SessionCookieName = "shiftbell_session"
 
 type Service interface {
+	ValidateSession(ctx context.Context, token string) (*models.Account, error)
 	IssueSession(ctx context.Context, username, password string) (string, error)
 	RevokeSession(ctx context.Context, token string) error
 }
