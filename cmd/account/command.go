@@ -12,7 +12,7 @@ func Command() *cli.Command {
 	return &cli.Command{
 		Name: "account",
 		Commands: []*cli.Command{
-			usernameCommand("add", withPasswordInput(add)),
+			usernameCommand("add", add),
 			usernameCommand("password", withPasswordInput(changePassword)),
 			usernameCommand("delete", deleteAccount),
 		},
